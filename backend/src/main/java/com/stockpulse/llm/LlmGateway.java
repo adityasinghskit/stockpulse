@@ -115,8 +115,15 @@ public class LlmGateway {
             return new LlmException("LLM %s (HTTP %d)".formatted(kind, status), e);
         }
         if (e instanceof ResourceAccessException) {
-            return new LlmException("LLM unreachable or timed out: " + e.getMostSpecificCause().getMessage(), e);
+            return new LlmException("LLM unreachable or timed out: " + describe(e.getMostSpecificCause()), e);
         }
-        return new LlmException("LLM call failed: " + e.getMessage(), e);
+        return new LlmException("LLM call failed: " + describe(e), e);
+    }
+
+    /** Some I/O exceptions carry no message; fall back to the exception type so the reason is never "null". */
+    private static String describe(Throwable t) {
+        String message = t.getMessage();
+        String type = t.getClass().getSimpleName();
+        return message == null || message.isBlank() ? type : type + ": " + message;
     }
 }

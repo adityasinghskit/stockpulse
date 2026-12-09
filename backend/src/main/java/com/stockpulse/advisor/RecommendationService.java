@@ -38,6 +38,7 @@ public class RecommendationService {
             if (primary == rulePricing) throw e;
             String reason = describe(primary.name(), e);
             log.warn("Pricing for {} ({}) fell back to rule strategy: {}", context.productId(), context.trigger(), reason);
+            log.debug("Pricing strategy failure detail", e);
             PricingRecommendation rec = validator.clampPricing(context, rulePricing.recommendPricing(context));
             return new PricingAdvice(rec, rulePricing.name(), reason);
         }
@@ -52,6 +53,7 @@ public class RecommendationService {
             if (primary == ruleReorder) throw e;
             String reason = describe(primary.name(), e);
             log.warn("Reorder for {} ({}) fell back to rule strategy: {}", context.productId(), context.trigger(), reason);
+            log.debug("Reorder strategy failure detail", e);
             ReorderRecommendation rec = validator.clampReorder(context, ruleReorder.recommendReorder(context));
             return new ReorderAdvice(rec, ruleReorder.name(), reason);
         }
