@@ -92,8 +92,8 @@ Open http://localhost:5173. The Vite dev server proxies `/api/*` to the backend 
 3. Click **Accept price**: the product's price updates; any older pending price suggestion for the
    product is marked superseded. **Accept reorder** adds the quantity to stock as a simulated inbound
    shipment, and the product returns to **Active** when nothing is left to review.
-4. Demand spike: click **Sell 1** on **PRD-008 Hoodie** about 7 times. Its velocity passes 3× the
-   apparel peer average (15 → 22 vs threshold 21) and **Demand spike** suggestions appear alongside
+4. Demand spike: click **Sell 1** on **PRD-008 Hoodie** 8 times. Its velocity passes 3× the
+   apparel peer average (15 → 23 vs threshold 22.5, after the PRD-003 sale above) and **Demand spike** suggestions appear alongside
    the inventory-low ones.
 5. Switch **Pricing** to *Rule-based* in the header: the next suggestion uses the rule strategy, with
    no restart.

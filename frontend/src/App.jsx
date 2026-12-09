@@ -87,7 +87,7 @@ export default function App() {
                 <li>Within a few seconds the agent queues pricing and reorder suggestions, badged by trigger.</li>
                 <li>Read the reasoning, then <strong>Accept</strong>: the price or stock updates live.</li>
               </ol>
-              <p className="muted small">Keep selling PRD-008 (about 7 orders) to cross the demand-spike threshold.</p>
+              <p className="muted small">Keep selling PRD-008 (8 orders from the clean seed) to cross the demand-spike threshold.</p>
             </section>
           </aside>
         </main>
