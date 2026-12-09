@@ -1,0 +1,133 @@
+### StockPulse API — run from VS Code (REST Client) or IntelliJ HTTP client.
+@base = http://localhost:8080
+
+### ---------------------------------------------------------------- Products
+
+### List all products
+GET {{base}}/products
+
+### Filter by status and category
+GET {{base}}/products?status=PRICE_REVIEW_PENDING&category=APPAREL
+
+### Get one product
+GET {{base}}/products/PRD-003
+
+### Create a product (stock below threshold → INITIAL suggestions queued async)
+POST {{base}}/products
+Content-Type: application/json
+
+{
+  "sku": "SKU-HOME-099",
+  "name": "Linen Throw Blanket",
+  "category": "HOME",
+  "currentPrice": 64.99,
+  "stockLevel": 4,
+  "reorderThreshold": 10,
+  "costPrice": 30.00,
+  "marginFloor": 0.25
+}
+
+### Adjust stock (fires the loop if the new level is below the threshold)
+PATCH {{base}}/products/PRD-005/stock
+Content-Type: application/json
+
+{ "stockLevel": 6 }
+
+### Simulate a sale (body optional, defaults to 1 unit)
+POST {{base}}/products/PRD-003/orders
+Content-Type: application/json
+
+{ "quantity": 1 }
+
+### Demand spike demo: repeat ~7 times on PRD-008 (velocity 15 → 22 > 3 × peer avg 7)
+POST {{base}}/products/PRD-008/orders
+
+### Inventory ledger for a product
+GET {{base}}/products/PRD-003/inventory-history
+
+### ---------------------------------------------------------------- Suggestions
+
+### On-demand pricing suggestion (MANUAL, synchronous)
+POST {{base}}/products/PRD-001/suggest-pricing
+
+### On-demand reorder suggestion (MANUAL, synchronous)
+POST {{base}}/products/PRD-001/suggest-reorder
+
+### Review queue
+GET {{base}}/pricing-suggestions?status=PENDING
+
+###
+GET {{base}}/reorder-suggestions?status=PENDING
+
+### All suggestions for one product
+GET {{base}}/pricing-suggestions?productId=PRD-003
+
+### Accept a pricing suggestion (updates currentPrice, supersedes other pending pricing for the product)
+PATCH {{base}}/pricing-suggestions/1
+Content-Type: application/json
+
+{ "status": "ACCEPTED" }
+
+### Reject a pricing suggestion
+PATCH {{base}}/pricing-suggestions/2
+Content-Type: application/json
+
+{ "status": "REJECTED" }
+
+### Accept a reorder suggestion (adds the quantity to stock as a simulated inbound shipment)
+PATCH {{base}}/reorder-suggestions/1
+Content-Type: application/json
+
+{ "status": "ACCEPTED" }
+
+### ---------------------------------------------------------------- Runtime strategy switch
+
+### Current strategies
+GET {{base}}/config/strategy
+
+### Switch pricing to the rule strategy (no restart)
+PUT {{base}}/config/strategy
+Content-Type: application/json
+
+{ "pricing": "rule" }
+
+### Switch back to AI
+PUT {{base}}/config/strategy
+Content-Type: application/json
+
+{ "pricing": "ai", "reorder": "ai" }
+
+### ---------------------------------------------------------------- Error cases
+
+### 400 — validation (negative price, missing name)
+POST {{base}}/products
+Content-Type: application/json
+
+{ "sku": "BAD-1", "category": "HOME", "currentPrice": -5, "stockLevel": 1, "reorderThreshold": 1 }
+
+### 400 — unknown strategy
+PUT {{base}}/config/strategy
+Content-Type: application/json
+
+{ "pricing": "magic" }
+
+### 404 — unknown product
+GET {{base}}/products/PRD-999
+
+### 409 — selling more than in stock
+POST {{base}}/products/PRD-006/orders
+Content-Type: application/json
+
+{ "quantity": 1 }
+
+### 409 — deciding a suggestion that is no longer PENDING (run after accepting #1)
+PATCH {{base}}/pricing-suggestions/1
+Content-Type: application/json
+
+{ "status": "REJECTED" }
+
+### 400 — decision must be ACCEPTED or REJECTED
+PATCH {{base}}/pricing-suggestions/1
+Content-Type: application/json
+
+{ "status": "PENDING" }

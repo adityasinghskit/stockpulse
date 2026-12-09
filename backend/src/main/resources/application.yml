@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: stockpulse
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/stockpulse}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # Flyway owns the schema
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+
+# OpenAI-compatible chat-completions gateway (LiteLLM). With no key or URL set,
+# the AI strategies fail fast and every suggestion falls back to the rule strategy.
+llm:
+  base-url: ${LLM_BASE_URL:}
+  api-key: ${LLM_API_KEY:}
+  model: ${LLM_MODEL:gpt-5.6-luna-azure-payg-global}
+  product-header: ${LLM_PRODUCT_HEADER:PC1}
+  connect-timeout: 5s
+  read-timeout: 45s
+  json-mode: true
+
+stockpulse:
+  strategy:
+    pricing: ${PRICING_STRATEGY:ai}
+    reorder: ${REORDER_STRATEGY:ai}
+  signals:
+    # Demand spike = velocity above this multiple of the category peer average.
+    spike-multiplier: 3.0
+  guardrails:
+    min-price-ratio: 0.5
+    max-price-ratio: 1.5
+    max-reorder-multiplier: 10
+    max-lead-time-days: 60
+    default-lead-time-days: 7
+  cors-origins:
+    - http://localhost:5173
+    - http://localhost:4200
+
+logging:
+  level:
+    com.stockpulse: INFO

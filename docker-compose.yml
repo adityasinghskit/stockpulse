@@ -1,0 +1,12 @@
+# Optional: a throwaway Postgres for running StockPulse without a local install.
+#   docker compose up -d
+# Matches the backend defaults (localhost:5432, db stockpulse, postgres/postgres).
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: stockpulse
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
