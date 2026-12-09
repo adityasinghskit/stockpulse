@@ -135,6 +135,30 @@ mvn test
 Unit tests cover the deterministic parts: price and quantity guardrails, LLM JSON parsing, the rule
 strategies, and spike detection.
 
+Two end-to-end scripts in `scripts/` run against a live backend (Windows PowerShell 5.1 or 7):
+
+| Script | What it checks |
+|---|---|
+| `api-smoke-test.ps1` | 35 checks: both triggers, async agent, dedupe, accept/reject side effects, runtime strategy switch, every error code. Needs a fresh seed; works with or without an LLM. |
+| `llm-failure-test.ps1` | 36 checks: with `fake-llm-gateway.mjs` standing in for the LLM, forces prose, broken JSON, absurd and zero values, fractional quantities, missing fields, empty replies, HTTP 429/500/401, timeouts and a gateway without JSON mode, and checks each one falls back to the rule strategy with the right reason. No real key needed. |
+
+The failure test runs on its own database and port, so your demo data is untouched:
+
+```powershell
+node scripts/fake-llm-gateway.mjs 9099
+```
+```powershell
+# in another terminal, after: CREATE DATABASE stockpulse_test;
+$env:LLM_BASE_URL = "http://localhost:9099"; $env:LLM_API_KEY = "fake"
+$env:DB_URL = "jdbc:postgresql://localhost:5432/stockpulse_test"
+java -jar backend\target\stockpulse-backend-0.1.0.jar --server.port=8082 --llm.read-timeout=5s
+```
+```powershell
+.\scripts\llm-failure-test.ps1 -Api http://localhost:8082
+```
+
+The jar comes from `mvn package` in `backend`.
+
 ## Project layout
 
 ```
@@ -150,4 +174,5 @@ backend/src/main/java/com/stockpulse/
   common/       Enums, exceptions, global error handler
 backend/src/main/resources/db/migration/   V1 schema, V2 seed
 frontend/src/  React console (review queue, catalog, recent decisions)
+scripts/       End-to-end API test, LLM failure test, fake LLM gateway
 ```
